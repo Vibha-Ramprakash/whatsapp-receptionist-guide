@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Build a Claude WhatsApp receptionist with n8n and Meta's free test number. Marked-up screenshots and every snag's fix. By @vibha.in.progress.">
+<meta property="og:title" content="WhatsApp Receptionist Guide">
+<meta property="og:description" content="Give Claude a WhatsApp number. Step by step, no code, by @vibha.in.progress.">
+<meta property="og:image" content="img/02-onboarding-failure.jpg">
+<style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>WhatsApp Receptionist Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#F4F6F2; --surface:#FFFFFF; --ink:#16211C; --muted:#56635C; --line:#D9E1DB;
+  --accent:#0F7B6C; --accent-soft:#DDF1EA; --coral:#FF5A36; --coral-soft:#FFE7E0;
+  --bubble-in:#FFFFFF; --bubble-out:#D9FDD3; --chat:#EFE7DD;
+  --warn:#8A5A00; --warn-soft:#FFF3D6;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0E1412; --surface:#161F1B; --ink:#E4ECE7; --muted:#9AA9A1; --line:#2A3631;
+    --accent:#3CCB9C; --accent-soft:#16332A; --coral:#FF7A5C; --coral-soft:#3A1F18;
+    --bubble-in:#1F2C33; --bubble-out:#005C4B; --chat:#0B141A;
+    --warn:#F4C063; --warn-soft:#3A2E12;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0E1412; --surface:#161F1B; --ink:#E4ECE7; --muted:#9AA9A1; --line:#2A3631;
+  --accent:#3CCB9C; --accent-soft:#16332A; --coral:#FF7A5C; --coral-soft:#3A1F18;
+  --bubble-in:#1F2C33; --bubble-out:#005C4B; --chat:#0B141A;
+  --warn:#F4C063; --warn-soft:#3A2E12;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;padding-inline:16px;padding-block:0 64px}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,7vw,56px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,4.4vw,32px);font-weight:800;letter-spacing:-.01em}
+h3{font-size:19px;font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);color:var(--ink);padding:.1em .4em;border-radius:6px;overflow-wrap:anywhere}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+
+header.hero{padding-block:56px 32px;display:grid;gap:18px}
+.hero .lede{font-size:20px;color:var(--muted);max-width:60ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted)}
+.meta b{color:var(--ink)}
+
+/* the chat preview: what you are building */
+.phone{background:var(--chat);border-radius:22px;padding:18px 14px;display:grid;gap:8px;border:1px solid var(--line);max-width:460px}
+.msg{max-width:84%;padding:8px 12px 18px;border-radius:12px;position:relative;font-size:15px;line-height:1.45;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.msg.in{background:var(--bubble-in);justify-self:start;border-top-left-radius:4px}
+.msg.out{background:var(--bubble-out);justify-self:end;border-top-right-radius:4px}
+.msg time{position:absolute;right:10px;bottom:3px;font-size:11px;color:var(--muted)}
+.phone .who{font-size:12px;color:var(--muted);text-align:center;margin-bottom:4px}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-block:8px 0}
+.split > div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px;display:grid;gap:10px;align-content:start}
+.split h3{display:flex;align-items:center;gap:10px}
+.split ul{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:16px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
+.tag.you{background:var(--coral-soft);color:var(--coral)}
+.tag.claude{background:var(--accent-soft);color:var(--accent)}
+@media (max-width:620px){.split{grid-template-columns:1fr}}
+
+.needs{display:flex;flex-wrap:wrap;gap:8px}
+.needs span{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:15px}
+
+section.part{padding-top:56px;display:grid;gap:22px}
+.part-head{display:grid;gap:8px;border-top:2px solid var(--ink);padding-top:14px}
+.part-head .time{font-size:14px;color:var(--muted)}
+
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:26px;counter-reset:s}
+ol.steps > li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:4px 14px}
+ol.steps > li::before{content:counter(s);grid-row:1 / span 20;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);font-family:var(--display);font-weight:800;display:grid;place-items:center;font-size:16px;margin-top:1px}
+ol.steps > li > *{grid-column:2}
+.steps .who-does{font-size:12px;margin-left:8px;vertical-align:2px}
+.steps p + p, .steps p + ul, .steps ul + p{margin-top:6px}
+.steps ul{margin:6px 0 0;padding-left:1.1em;display:grid;gap:4px}
+
+figure{margin:12px 0 0;display:grid;gap:8px}
+figure img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;background:#fff}
+figcaption{font-size:14px;color:var(--muted)}
+
+.note{border-radius:12px;padding:12px 16px;font-size:15.5px;display:grid;gap:4px}
+.note.warn{background:var(--warn-soft);color:var(--ink);border-left:4px solid var(--warn)}
+.note.good{background:var(--accent-soft);border-left:4px solid var(--accent)}
+.note.stop{background:var(--coral-soft);border-left:4px solid var(--coral)}
+.note b:first-child{font-family:var(--display);font-weight:600}
+
+.copy{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:10px}
+.copy pre{margin:0;padding:16px 16px 18px;font-family:var(--mono);font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto;color:var(--ink)}
+.copy .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.copy button{font:inherit;font-weight:700;font-size:13px;border:0;border-radius:99px;padding:6px 14px;background:var(--ink);color:var(--bg);cursor:pointer}
+.copy button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+
+.snags{width:100%;border-collapse:collapse;font-size:15.5px}
+.snags th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:0 12px 8px 0;border-bottom:1px solid var(--line)}
+.snags td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.snags td:first-child{font-weight:700;width:44%}
+.table-wrap{overflow-x:auto}
+
+.checklist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.checklist li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+.checklist li::before{content:"";width:18px;height:18px;border:2px solid var(--accent);border-radius:5px;margin-top:4px}
+
+.tests{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tests > div{display:grid;gap:8px;align-content:start}
+.tests .label{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.tests .phone{padding:12px 10px;border-radius:16px}
+.tests .msg{max-width:96%;font-size:14px}
+@media (max-width:680px){.tests{grid-template-columns:1fr}}
+
+footer{padding-top:56px;display:grid;gap:10px;color:var(--muted);font-size:15px}
+footer .sign{font-family:var(--display);font-size:24px;color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:no-preference){ .copy button{transition:transform .15s} .copy button:active{transform:scale(.96)} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow">Comment WHATSAPP guide · updated 28 Sep 2026</span>
+    <h1>Give Claude a WhatsApp number</h1>
+    <p class="lede">A receptionist that answers prices, knows your open slots and takes bookings on WhatsApp. It runs on the official Meta API, and you don't write any code. <b>Claude built the whole thing for me. My only job was making the keys and pasting them where Claude pointed.</b></p>
+    <div class="meta"><span>By <b>@vibha.in.progress</b></span><span>About <b>60–90 min</b> the first time</span><span>Cost to try: <b>free</b></span></div>
+    <div class="phone" aria-label="Example WhatsApp chat">
+      <div class="who">Glow Salon (demo) · +1 555 test number</div>
+      <div class="msg out">Hii any slot on friday evening for a haircut?<time>12:30</time></div>
+      <div class="msg in">Hi! I'm Glow's AI assistant 😊 Friday I have 4:00pm or 6:30pm. A cut and blow dry is Rs 800.<time>12:30</time></div>
+      <div class="msg out">6:30 please, I'm Priya<time>12:31</time></div>
+      <div class="msg in">Done! I've pencilled you in for Friday 6:30pm for a haircut and blow dry. The team will send a confirmation shortly.<time>12:31</time></div>
+    </div>
+  </header>
+
+  <div class="split">
+    <div>
+      <h3><span class="tag you">You</span> 5 small jobs</h3>
+      <ul>
+        <li>Make a free Meta app and claim a test number</li>
+        <li>Generate 2 keys (a token and an app secret)</li>
+        <li>Connect Claude to n8n (one switch)</li>
+        <li>Paste the keys into 2 boxes in n8n</li>
+        <li>Send the first WhatsApp message</li>
+      </ul>
+    </div>
+    <div>
+      <h3><span class="tag claude">Claude</span> everything else</h3>
+      <ul>
+        <li>Builds the whole n8n workflow, block by block</li>
+        <li>Writes the receptionist's job description</li>
+        <li>Switches it on</li>
+        <li>Reads the error logs and fixes what breaks</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="part" aria-labelledby="need">
+    <div class="part-head"><h2 id="need">What you need</h2></div>
+    <div class="needs">
+      <span>A Facebook login</span><span>Your laptop</span><span>Your phone with WhatsApp</span><span>Claude desktop app</span><span>n8n free trial (14 days)</span>
+    </div>
+    <div class="note stop"><b>Never paste a key into the Claude chat.</b> Tokens and secrets only ever go into n8n's own boxes. Claude never needs to see them.</div>
+  </section>
+
+  <!-- PART 1 -->
+  <section class="part" aria-labelledby="p1">
+    <div class="part-head"><span class="eyebrow">Part 1 · Meta</span><h2 id="p1">Get a free test number</h2><span class="time">About 20 min</span></div>
+    <ol class="steps">
+      <li>
+        <p>Go to <b>developers.facebook.com</b> → <b>My Apps</b> → <b>Create App</b>. Pick the use case <b>"Connect with customers through WhatsApp"</b>, name it (mine was "Receptionist") and create it.</p>
+      </li>
+      <li>
+        <p><b>Can't find WhatsApp in the menu?</b> Meta moved it. Click the WhatsApp row on the dashboard, or go to <b>Use cases → Customize</b>.</p>
+        <figure><img src="img/01-use-cases.jpg" alt="Meta app dashboard with the WhatsApp use case row and the Use cases menu item highlighted" loading="lazy"><figcaption>WhatsApp lives inside "Use cases" now, not in the left menu.</figcaption></figure>
+      </li>
+      <li>
+        <p>Pick your <b>business portfolio</b> and press <b>Continue</b> to claim the free test number.</p>
+        <div class="note warn"><b>Got a red "Onboarding failure"?</b> Open developers.facebook.com in an <b>Incognito window</b> (⌘ + Shift + N) and try again. Browser extensions block this step. That fixed it for me straight away.</div>
+        <figure><img src="img/02-onboarding-failure.jpg" alt="Claim test number screen with the portfolio dropdown and the Onboarding failure error highlighted" loading="lazy"><figcaption>The error tells you nothing. Incognito is the fix.</figcaption></figure>
+      </li>
+      <li>
+        <p>You now have a test number starting <b>+1 555</b>. Copy the <b>Phone Number ID</b> and the <b>WhatsApp Business Account ID</b> into a note on your laptop. These two aren't secret.</p>
+        <figure><img src="img/03-test-number-ids.jpg" alt="Step 1 Try it out screen with the Phone Number ID and Business Account ID box and the Generate token button highlighted" loading="lazy"><figcaption>Numbers blurred. Yours will show here.</figcaption></figure>
+      </li>
+      <li>
+        <p>Scroll down to <b>Recipient</b> → <b>Add phone number</b> → your own mobile with country code (+91…) → enter the code WhatsApp sends you. The test number can only talk to phones on this list (up to 5).</p>
+      </li>
+      <li>
+        <p>Grab the <b>App ID</b> and <b>App Secret</b>: click the <b>⚙️ gear</b> in the left icon bar → <b>App settings → Basic</b> → App secret → <b>Show</b>. Copy both into your note.</p>
+        <div class="note stop"><b>The App Secret is a password.</b> Keep it off camera and out of any chat.</div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- PART 2 -->
+  <section class="part" aria-labelledby="p2">
+    <div class="part-head"><span class="eyebrow">Part 2 · Keys</span><h2 id="p2">Make a token that lasts 60 days</h2><span class="time">About 5 min</span></div>
+    <ol class="steps">
+      <li>
+        <p>Go to <b>Tools → Graph API Explorer</b>. Choose your app under <b>Meta App</b>, add the permissions <code>whatsapp_business_management</code> and <code>whatsapp_business_messaging</code>, and press <b>Generate Access Token</b>. Then copy it. <b>Don't press Submit.</b> You don't need it here.</p>
+        <figure><img src="img/04-graph-explorer-token.jpg" alt="Graph API Explorer with Generate Access Token, the two WhatsApp permissions and the copy icon highlighted" loading="lazy"><figcaption>The token is blurred here. Treat yours like a password.</figcaption></figure>
+      </li>
+      <li>
+        <p>This token dies in about 1–2 hours, so stretch it: <b>Tools → Access Token Debugger</b> → paste it → <b>Debug</b> → <b>Extend Access Token</b> at the bottom. Copy the new one (it lasts about 60 days) into your note and delete the old one.</p>
+      </li>
+      <li>
+        <p>Back on the WhatsApp page, the <b>Access token</b> box still says "Not generated yet". <b>That's fine.</b> That box only shows tokens made on that page. Yours is in your note.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- PART 3 -->
+  <section class="part" aria-labelledby="p3">
+    <div class="part-head"><span class="eyebrow">Part 3 · n8n + Claude</span><h2 id="p3">Let Claude into n8n</h2><span class="time">About 5 min</span></div>
+    <ol class="steps">
+      <li><p>Start a free <b>n8n Cloud</b> trial at <b>n8n.io</b>. You don't need to build anything there yourself.</p></li>
+      <li>
+        <p>In n8n: <b>Settings → Instance-level MCP</b> → switch it on. This lets Claude build and fix workflows in your account.</p>
+        <figure><img src="img/08-n8n-settings.jpg" alt="n8n sidebar with Settings highlighted" loading="lazy"></figure>
+      </li>
+      <li><p>In the Claude app: <b>Connectors</b> → find <b>n8n</b> → <b>Connect</b> and log in. If Claude can't see it yet, start a new chat.</p></li>
+    </ol>
+  </section>
+
+  <!-- PART 4 -->
+  <section class="part" aria-labelledby="p4">
+    <div class="part-head"><span class="eyebrow">Part 4 · Claude builds it</span><h2 id="p4">Paste this into Claude</h2><span class="time">2 min of Claude's time</span></div>
+    <p>Swap in your Phone Number ID and your business details. Claude builds the 6 blocks, writes the job description and leaves the key boxes empty for you.</p>
+    <div class="copy">
+      <div class="bar"><span>Prompt for Claude</span><button type="button" data-copy="p-build" id="btn-build">Copy</button></div>
+<pre id="p-build">Use the n8n connector to build me a WhatsApp receptionist workflow:
+
+1. WhatsApp Trigger, listening for "messages".
+2. A filter that only lets real text messages through (WhatsApp also sends "delivered" and "read" updates, skip those).
+3. An AI Agent using Claude Sonnet 5, with Simple Memory keyed on the sender's phone number so it remembers each customer.
+4. A WhatsApp "send message" block that replies to the sender with the agent's answer. My Phone Number ID is: [PASTE YOUR PHONE NUMBER ID]
+
+Write the agent's job description from this (use my rules below):
+Business: [NAME, what you do, city]
+Prices: [LIST]
+Hours: [DAYS AND TIMES]
+Open slots this week: [LIST]
+
+Leave every credential empty. I'll add the keys myself, so never ask me for tokens or secrets in this chat.
+When I say "keys in", publish the workflow. If a test message fails, read the execution log and fix it.</pre>
+    </div>
+    <div class="note good"><b>Why Sonnet 5 and not Opus?</b> n8n's free trial comes with its own Claude credits, and on 28 Sep they worked with Sonnet 5 but not Opus 5.5. Sonnet is also cheaper and faster, which is what you want for a receptionist.</div>
+
+    <h3 style="margin-top:8px">The receptionist's rules (Claude adds these)</h3>
+    <div class="copy">
+      <div class="bar"><span>Job description rules</span><button type="button" data-copy="p-rules" id="btn-rules">Copy</button></div>
+<pre id="p-rules">YOUR ONE JOB: answer questions about our services, prices and opening hours, and take booking requests. Nothing else.
+
+HOW TO TALK
+- WhatsApp style: short, warm, max 3 short sentences. One emoji at most.
+- Reply in the same language the customer writes in.
+- In your very first reply to a new person, say you are our AI assistant.
+
+BOOKINGS
+- You need their name, the service, and one of the open slots.
+- When you have all three, reply: "Done! I've pencilled you in for [slot] for [service]. The team will send a confirmation shortly."
+- Never offer a slot that isn't in the list.
+
+OFF LIMITS
+- Anything unrelated to the business: politely say you can only help with bookings and questions.
+- Upset, complaining, refunds, or anything you can't answer from the info: say "Let me get a human for you, someone from the team will message you shortly." Then stop.
+- Never make up prices, offers or discounts.</pre>
+    </div>
+  </section>
+
+  <!-- PART 5 -->
+  <section class="part" aria-labelledby="p5">
+    <div class="part-head"><span class="eyebrow">Part 5 · Keys in</span><h2 id="p5">Paste your keys into n8n</h2><span class="time">About 2 min</span></div>
+    <ol class="steps">
+      <li>
+        <p>Open the workflow Claude made. Double-click <b>WhatsApp Trigger</b> and click <b>"Connect to WhatsApp OAuth"</b>. That button <i>is</i> the credential. Paste <b>App ID</b> into Client ID and <b>App Secret</b> into Client Secret, then Save.</p>
+        <figure><img src="img/06-n8n-trigger-credential.jpg" alt="n8n WhatsApp Trigger with the Connect to WhatsApp OAuth button highlighted" loading="lazy"></figure>
+      </li>
+      <li><p>Double-click <b>Reply on WhatsApp</b> → create a credential → paste your <b>60-day token</b> as Access Token and your <b>Business Account ID</b>. Save.</p></li>
+      <li><p>Tell Claude <b>"keys in"</b>. It switches the workflow on. If Meta rejects your App ID or Secret, the switch-on fails, so a clean switch-on means those keys are right.</p></li>
+    </ol>
+  </section>
+
+  <!-- PART 6 -->
+  <section class="part" aria-labelledby="p6">
+    <div class="part-head"><span class="eyebrow">Part 6 · Go live</span><h2 id="p6">Send the first message</h2><span class="time">About 10 min, mostly waiting</span></div>
+    <ol class="steps">
+      <li>
+        <p><b>You can't message a test number first.</b> WhatsApp will say "this number isn't on WhatsApp". The test number has to message <i>you</i> first. On Meta's <b>Step 1. Try it out</b> page, press <b>Generate token</b> (a throwaway one, just for this test), pick your mobile under Recipient and press <b>Send message</b>.</p>
+        <div class="note warn"><b>"Number being set up, try again"?</b> A brand new test number takes about 10 minutes to switch on. Make a coffee and press Send again. The webhook warning underneath clears up once a message goes through.</div>
+        <figure><img src="img/05-hello-world.jpg" alt="Send a message from your test number panel with the recipient, Send message button and webhook warning highlighted" loading="lazy"><figcaption>Your number is blurred here. Pick yours under Recipient.</figcaption></figure>
+      </li>
+      <li><p>"Hello World" arrives on your phone. <b>Reply in that same chat.</b> This is the step I missed at first: it only works once you answer that chat.</p></li>
+      <li>
+        <p><b>No reply from Claude?</b> Meta isn't passing your messages on to n8n yet. One fix does it: in <b>Graph API Explorer</b>, switch <b>GET</b> to <b>POST</b>, replace the path with <code>YOUR-BUSINESS-ACCOUNT-ID/subscribed_apps</code> and press <b>Submit</b>. You want to see <code>"success": true</code>. Then message again.</p>
+        <figure><img src="img/07-subscribed-apps.jpg" alt="Graph API Explorer with the POST method, the path box and the Submit button highlighted" loading="lazy"><figcaption>The path box is the one that says <code>me?fields=id,name</code> at first. Replace all of it.</figcaption></figure>
+      </li>
+    </ol>
+  </section>
+
+  <!-- TESTS -->
+  <section class="part" aria-labelledby="tests">
+    <div class="part-head"><span class="eyebrow">Check it</span><h2 id="tests">Three messages to test with</h2></div>
+    <div class="tests">
+      <div><span class="label">Booking</span><div class="phone"><div class="msg out">6:30 please, I'm Priya<time>✓✓</time></div><div class="msg in">Done! I've pencilled you in for Friday 6:30pm…<time>now</time></div></div></div>
+      <div><span class="label">Another language</span><div class="phone"><div class="msg out">क्या शनिवार को कोई स्लॉट है?<time>✓✓</time></div><div class="msg in">जी हाँ! शनिवार को सुबह 11 बजे या दोपहर 3 बजे…<time>now</time></div></div></div>
+      <div><span class="label">Handoff to you</span><div class="phone"><div class="msg out">My last haircut was terrible, I want a refund<time>✓✓</time></div><div class="msg in">Let me get a human for you, someone from the team will message you shortly.<time>now</time></div></div></div>
+    </div>
+    <p style="color:var(--muted);font-size:15px">Example replies. Yours will be worded a little differently each time.</p>
+  </section>
+
+  <!-- SNAGS -->
+  <section class="part" aria-labelledby="snags">
+    <div class="part-head"><span class="eyebrow">Save this bit</span><h2 id="snags">Every snag I hit, and the fix</h2></div>
+    <div class="table-wrap">
+      <table class="snags">
+        <thead><tr><th>What you see</th><th>What fixes it</th></tr></thead>
+        <tbody>
+          <tr><td>No WhatsApp option in the Meta menu</td><td>It's under <b>Use cases → Customize</b> now.</td></tr>
+          <tr><td>"Onboarding failure" when claiming the number</td><td>Use an <b>Incognito window</b>.</td></tr>
+          <tr><td>The token box on the WhatsApp page stays empty</td><td>Normal if you made your token in Graph API Explorer.</td></tr>
+          <tr><td>"This number isn't on WhatsApp"</td><td>Send <b>Hello World</b> from Meta first, then reply in that chat.</td></tr>
+          <tr><td>"Number being set up, try again"</td><td>Wait about 10 minutes.</td></tr>
+          <tr><td>You message the bot and nothing happens</td><td>POST <code>BUSINESS-ACCOUNT-ID/subscribed_apps</code> in Graph API Explorer.</td></tr>
+          <tr><td>n8n says "Gateway credits don't currently support this operation"</td><td>Switch the Claude block to <b>Sonnet 5</b>, or add your own Claude API key to use Opus.</td></tr>
+          <tr><td>n8n shows "Connect to WhatsApp OAuth" instead of a credential box</td><td>That button is the credential. Click it and paste App ID + App Secret.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- BEFORE REAL CUSTOMERS -->
+  <section class="part" aria-labelledby="real">
+    <div class="part-head"><span class="eyebrow">Before real customers</span><h2 id="real">Make it safe to switch on</h2></div>
+    <ul class="checklist">
+      <li><span><b>One job only.</b> Meta bans general "ask me anything" chatbots on the WhatsApp API. Receptionist, order desk or lead qualifier are fine.</span></li>
+      <li><span><b>Payments:</b> from <b>1 Oct 2026</b> each number gets <b>1,000 free replies a month</b>, then you pay per message. With <b>no card on file, Meta stops sending your replies.</b></span></li>
+      <li><span><b>Use a permanent token:</b> Business Settings → System users → Generate token → expiry <b>Never</b>.</span></li>
+      <li><span><b>Use a real number</b> that isn't already on the WhatsApp app. Never your personal number.</span></li>
+      <li><span><b>Official API only.</b> WhatsApp Web "bridge" tools get numbers banned.</span></li>
+      <li><span><b>Keep a human in the loop.</b> It says it's an AI, and it hands anything tricky to you.</span></li>
+      <li><span><b>Real bookings:</b> give the agent a Google Calendar tool (ask Claude to add it) so bookings land in your calendar instead of "pencilled in".</span></li>
+    </ul>
+  </section>
+
+  <!-- BONUS: WEBSITE -->
+  <section class="part" aria-labelledby="web">
+    <div class="part-head"><span class="eyebrow">Bonus · Your website</span><h2 id="web">Add a WhatsApp chat widget to your site</h2><span class="time">About 20 min with Claude Code</span></div>
+    <p>Once the receptionist works, you can put a chat button on your website that sends visitors straight to it. Claude Code builds it inside your existing site, in your site's style, without touching anything that already works.</p>
+    <ol class="steps">
+      <li><p>Open <b>Claude Code</b> with your website's GitHub repo connected.</p></li>
+      <li><p>Screenshot a chat widget you like the look of (from any site, or a quick sketch). That's your design reference.</p></li>
+      <li><p>Paste the prompt below, fill in the coral bits, and attach your screenshot.</p></li>
+      <li><p>Answer Claude's questions, check the desktop and mobile screenshots it shows you, then say <b>"ship it"</b>. Nothing goes live before that.</p></li>
+    </ol>
+    <div class="copy">
+      <div class="bar"><span>Prompt for Claude Code</span><button type="button" data-copy="p-web" id="btn-web">Copy</button></div>
+<pre id="p-web">Open my website repo on GitHub: [YOUR REPO]. Add a WhatsApp chat widget that connects visitors to my WhatsApp receptionist on [YOUR WHATSAPP NUMBER]. The UI I want is in the screenshot I've attached.
+
+BEFORE YOU WRITE ANY CODE
+- Read the codebase: framework, folders, components, styling, naming.
+- Describe my screenshot back to me: layout, colours, fonts, states.
+- Ask me all your questions in one go (which pages, mobile behaviour, the opening message) and wait for my answers.
+- Show me a short plan: files you'll add, and any file you'll touch.
+
+HOW TO BUILD IT
+- Match my screenshot, using the site's existing colours, fonts and components.
+- Copy the code style that's already there. No new libraries unless you ask me first.
+- It's an add-on: new files where possible, the smallest edits anywhere else.
+- Fast, works on mobile, keyboard and screen-reader friendly.
+- No keys or secrets in the code, ever.
+
+DON'T BREAK ANYTHING
+- Work on a new branch, never on main.
+- Don't change any existing page, feature or style.
+- Run the build and tests before and after. Everything that passed must still pass.
+- Show me desktop and mobile screenshots of the preview.
+
+DEPLOY
+Open a pull request with a plain-English summary of what changed. Merge and deploy only when I say "ship it".</pre>
+    </div>
+    <div class="note good"><b>Why a new branch and a pull request?</b> Your live site stays exactly as it is while Claude works. You see the change first, and only your "ship it" puts it live.</div>
+  </section>
+
+  <footer>
+    <p>Built live on 28 Sep 2026, snags and all. If you get stuck, DM me the exact error message.</p>
+    <p class="sign">Love, Vibha</p>
+    <p>@vibha.in.progress</p>
+  </footer>
+</div>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var el = document.getElementById(btn.getAttribute('data-copy'));
+    var text = el.innerText;
+    var done = function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1600); };
+    var fallback = function(){
+      var r = document.createRange(); r.selectNodeContents(el);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = 'Selected, press ⌘C';
+    };
+    try {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } catch (e) { fallback(); }
+  });
+});
+</script>
+</body>
+</html>
